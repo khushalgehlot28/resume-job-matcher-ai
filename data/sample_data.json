@@ -1,0 +1,37 @@
+{
+  "note": "FICTIONAL sample data for demo/testing only - not real people or companies.",
+  "resumes": [
+    {
+      "id": "r1",
+      "name": "Asha Verma (fictional)",
+      "text": "Frontend developer skilled in JavaScript, React, HTML, CSS, Tailwind and Git. Built responsive web apps with REST API integration, Vite tooling and component testing. Strong UI design sense and GitHub collaboration."
+    },
+    {
+      "id": "r2",
+      "name": "Rohan Mehta (fictional)",
+      "text": "Data analyst with Python, SQL, pandas, Excel and Tableau. Experience in data analysis, statistics, dashboards and A/B testing. Used PostgreSQL and Git for reporting pipelines."
+    }
+  ],
+  "jobs": [
+    {
+      "id": "j1",
+      "title": "Frontend Developer Intern",
+      "description": "We need a frontend developer with JavaScript, React, HTML, CSS, Tailwind, Git and REST API experience. TypeScript and Next.js are a plus. You will build responsive UI design components."
+    },
+    {
+      "id": "j2",
+      "title": "Data Analyst",
+      "description": "Data analyst role requiring Python, SQL, pandas, statistics, Excel and Tableau. Experience with PostgreSQL, data analysis and A/B testing preferred."
+    },
+    {
+      "id": "j3",
+      "title": "Machine Learning Engineer",
+      "description": "ML engineer with Python, machine learning, deep learning, PyTorch, scikit-learn, NLP, Docker and AWS. Deploy models with FastAPI on Kubernetes."
+    },
+    {
+      "id": "j4",
+      "title": "Backend Developer",
+      "description": "Backend developer with Node.js, Express, PostgreSQL, Redis, Docker, REST API and CI/CD on Linux. GraphQL experience welcome."
+    }
+  ]
+}

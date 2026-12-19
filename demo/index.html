@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resume-Job Matcher AI - Demo</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}h1{font-size:clamp(1.5rem,4vw,2.4rem);margin:.2em 0}
+.sub{color:var(--muted)}textarea{width:100%;min-height:130px;background:var(--card);color:var(--text);border:1px solid #334155;border-radius:12px;padding:12px;font:inherit}
+button{background:var(--accent);color:#082f49;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer;margin:14px 8px 14px 0}
+button.secondary{background:var(--card);color:var(--text);border:1px solid #334155}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid #334155;border-radius:14px;padding:16px}
+.bar{height:10px;background:#334155;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.8rem;margin:2px;background:#164e63;color:#a5f3fc}
+.pill.gap{background:#451a03;color:var(--warn)}small{color:var(--muted)}
+</style></head><body><main class="wrap">
+<h1>Resume-Job Matcher AI</h1>
+<p class="sub">TF-IDF + cosine similarity, computed live in your browser (same algorithm as the Python core). Sample data below is fictional.</p>
+<label for="resume"><strong>Resume text</strong></label>
+<textarea id="resume">Frontend developer skilled in JavaScript, React, HTML, CSS, Tailwind and Git. Built responsive web apps with REST API integration and component testing.</textarea>
+<div><button id="run">Rank sample jobs</button><button class="secondary" id="swap">Load data-analyst sample resume</button></div>
+<section class="grid" id="results" aria-live="polite"></section>
+<p><small>Demo only - no data leaves your browser. See README for the Python CLI.</small></p>
+</main><script>
+const STOP=new Set("a an and are as at be by for from has have in is it its of on or that the to was were will with you your we our they their this".split(" "));
+const SKILLS=["python","javascript","typescript","react","node.js","html","css","tailwind","sql","postgresql","mongodb","git","github","docker","kubernetes","aws","machine learning","pandas","scikit-learn","pytorch","fastapi","rest api","graphql","data analysis","excel","tableau","statistics","redis","next.js","express","linux"];
+const JOBS=[
+ {title:"Frontend Developer Intern",description:"Frontend developer with JavaScript, React, HTML, CSS, Tailwind, Git and REST API experience. TypeScript and Next.js are a plus."},
+ {title:"Data Analyst",description:"Data analyst requiring Python, SQL, pandas, statistics, Excel and Tableau with PostgreSQL and data analysis."},
+ {title:"Machine Learning Engineer",description:"ML engineer with Python, machine learning, PyTorch, scikit-learn, Docker and AWS. Deploy with FastAPI on Kubernetes."},
+ {title:"Backend Developer",description:"Backend developer with Node.js, Express, PostgreSQL, Redis, Docker, REST API and Linux. GraphQL welcome."}];
+const tok=t=>t.toLowerCase().match(/[a-z0-9][a-z0-9+#.\-]*/g)?.map(x=>x.replace(/^[.\-]+|[.\-]+$/g,"")).filter(x=>x.length>=2&&!STOP.has(x))||[];
+function rank(resume){
+ const docs=[resume,...JOBS.map(j=>j.description)].map(tok),df={};
+ docs.forEach(d=>[...new Set(d)].forEach(t=>df[t]=(df[t]||0)+1));
+ const vec=d=>{const c={};d.forEach(t=>c[t]=(c[t]||0)+1);const v={};let n=0;
+   for(const t in c){v[t]=(c[t]/d.length)*(Math.log((1+docs.length)/(1+df[t]))+1);n+=v[t]*v[t];}
+   n=Math.sqrt(n)||1;for(const t in v)v[t]/=n;return v;};
+ const vs=docs.map(vec);
+ const skills=t=>SKILLS.filter(s=>new RegExp("(?<![a-z0-9])"+s.replace(/[.+]/g,"\\$&")+"(?![a-z0-9])").test(" "+t.toLowerCase()+" "));
+ const mine=new Set(skills(resume));
+ return JOBS.map((j,i)=>{let dot=0;for(const t in vs[0])dot+=vs[0][t]*(vs[i+1][t]||0);
+   const need=skills(j.description);
+   return{...j,score:Math.max(0,Math.min(1,dot)),matched:need.filter(s=>mine.has(s)),missing:need.filter(s=>!mine.has(s))};})
+  .sort((a,b)=>b.score-a.score);}
+function render(){
+ const text=document.getElementById("resume").value.trim();
+ const box=document.getElementById("results");
+ if(!text){box.innerHTML="<p>Please enter resume text first.</p>";return;}
+ box.innerHTML=rank(text).map(r=>`<article class="card"><h3>${r.title}</h3>
+  <p><strong>${(r.score*100).toFixed(1)}% match</strong></p><div class="bar"><i style="width:${r.score*100}%"></i></div>
+  <p>${r.matched.map(s=>`<span class="pill">${s}</span>`).join("")||"<small>No matched skills</small>"}</p>
+  <p><small>Skill gaps:</small><br>${r.missing.map(s=>`<span class="pill gap">${s}</span>`).join("")||"<small>none</small>"}</p></article>`).join("");
+}
+document.getElementById("run").onclick=render;
+document.getElementById("swap").onclick=()=>{document.getElementById("resume").value="Data analyst with Python, SQL, pandas, Excel and Tableau. Data analysis, statistics, dashboards and PostgreSQL reporting.";render();};
+render();
+</script></body></html>
